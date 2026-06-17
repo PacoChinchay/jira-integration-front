@@ -1,0 +1,75 @@
+.confirmation-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7fa;
+  padding: 24px;
+}
+
+.confirmation-card {
+  background: white;
+  border-radius: 12px;
+  padding: 48px 40px;
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+
+  .icon {
+    width: 64px;
+    height: 64px;
+    background: #e8f5e9;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: #2e7d32;
+    margin: 0 auto 24px;
+  }
+
+  h1 {
+    font-size: 24px;
+    color: #1a1a2e;
+    margin: 0 0 12px;
+  }
+
+  p {
+    color: #666;
+    margin: 0 0 24px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    margin-bottom: 32px;
+
+    td {
+      padding: 10px 12px;
+      border: 1px solid #eee;
+      font-size: 14px;
+
+      &:first-child {
+        background: #f5f7fa;
+        width: 120px;
+      }
+    }
+  }
+
+  .btn-new {
+    display: inline-block;
+    padding: 12px 32px;
+    background: #1a73e8;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.2s;
+
+    &:hover {
+      background: #1557b0;
+    }
+  }
+}

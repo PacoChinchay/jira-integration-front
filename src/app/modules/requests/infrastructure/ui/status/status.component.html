@@ -1,0 +1,77 @@
+<app-topbar />
+
+<main class="page shell-pad fade-in">
+  <div class="container lookup">
+    <p class="eyebrow">Seguimiento</p>
+    <h1 class="page-title">Consultar estado</h1>
+    <p class="page-sub">Ingresa el ID de tu solicitud para ver el estado actual.</p>
+
+    <div class="card" style="margin-top:28px">
+      <div class="form-section">
+        <div class="grid">
+          <div class="field">
+            <label class="field__label" for="status-id">ID de solicitud</label>
+            <div style="display:flex;gap:10px">
+              <input class="input" id="status-id" [(ngModel)]="requestId" placeholder="Ej. a1b2c3d4-..." (keyup.enter)="search()" style="flex:1">
+              <button class="btn btn--primary" (click)="search()" [disabled]="loading()">
+                @if (loading()) {
+                  <span class="spin" [innerHTML]="'refresh' | icon:17"></span>
+                } @else {
+                  <span [innerHTML]="'search' | icon:17"></span>
+                }
+                Consultar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="form-section" style="padding-top:0">
+          <div class="alert-error">
+            <span [innerHTML]="'alertTri' | icon:16"></span>
+            {{ error() }}
+          </div>
+        </div>
+      }
+
+      @if (request()) {
+        <div class="form-section" style="padding-top:0">
+          <div class="kv">
+            <div class="kv__row">
+              <span class="kv__k">ID</span>
+              <span class="kv__v"><span class="tag">{{ request()!.id }}</span></span>
+            </div>
+            <div class="kv__row">
+              <span class="kv__k">Solicitante</span>
+              <span class="kv__v">{{ request()!.requesterName }}</span>
+            </div>
+            <div class="kv__row">
+              <span class="kv__k">Asunto</span>
+              <span class="kv__v">{{ request()!.subject }}</span>
+            </div>
+            <div class="kv__row">
+              <span class="kv__k">Estado</span>
+              <span class="kv__v">
+                <span class="pill pill--status" [style.--c]="statusColor(request()!.status)">
+                  <span class="pill__dot"></span>
+                  {{ statusLabel(request()!.status) }}
+                </span>
+              </span>
+            </div>
+            @if (request()!.jiraIssueKey) {
+              <div class="kv__row">
+                <span class="kv__k">Ticket Jira</span>
+                <span class="kv__v"><span class="tag">{{ request()!.jiraIssueKey }}</span></span>
+              </div>
+            }
+            <div class="kv__row">
+              <span class="kv__k">Creada</span>
+              <span class="kv__v">{{ request()!.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</main>

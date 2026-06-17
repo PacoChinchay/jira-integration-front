@@ -1,0 +1,29 @@
+<header class="topbar">
+  <a class="brand" routerLink="/">
+    <div class="brand__mark">
+      <span [innerHTML]="'zap' | icon:19"></span>
+    </div>
+    <div>
+      <div class="brand__name">Hermes <span>·</span> Delfosti</div>
+      <div class="brand__ph">Automatizaciones</div>
+    </div>
+  </a>
+  <div class="topbar__spacer"></div>
+  <nav class="topbar__nav">
+    <a class="topbar__link" routerLink="/solicitud" routerLinkActive="is-active">
+      <span [innerHTML]="'plus' | icon:15"></span>
+      <span class="topbar__link-lbl">Nueva solicitud</span>
+    </a>
+    <a class="topbar__link" routerLink="/estado" routerLinkActive="is-active">
+      <span [innerHTML]="'search' | icon:15"></span>
+      <span class="topbar__link-lbl">Consultar estado</span>
+    </a>
+  </nav>
+  <button class="themetoggle" (click)="theme.toggle()" [title]="theme.isDark() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'" type="button">
+    @if (theme.isDark()) {
+      <span [innerHTML]="'sun' | icon:18"></span>
+    } @else {
+      <span [innerHTML]="'moon' | icon:18"></span>
+    }
+  </button>
+</header>

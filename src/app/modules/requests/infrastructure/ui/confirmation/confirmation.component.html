@@ -1,0 +1,96 @@
+<app-topbar />
+
+<main class="page fade-in">
+  @if (loading()) {
+    <div class="confirm-wrap">
+      <div class="confirm">
+        <span class="spin" style="display:block;width:40px;margin:40px auto;color:var(--accent)" [innerHTML]="'refresh' | icon:40"></span>
+      </div>
+    </div>
+  }
+
+  @if (!loading() && request()) {
+    <div class="confirm-wrap">
+      <div class="confirm">
+        <div class="confirm__check">
+          <span [innerHTML]="'checkCircle' | icon:38"></span>
+        </div>
+        <p class="eyebrow">Solicitud registrada</p>
+        <h1 class="page-title" style="font-size:24px;margin-bottom:8px">¡Tu ticket fue creado!</h1>
+        <p class="page-sub" style="margin:0 auto;text-align:center">
+          Recibirás una confirmación en <strong>{{ request()!.requesterEmail }}</strong> y te notificaremos sobre el progreso.
+        </p>
+
+        <div style="display:flex;justify-content:center">
+          <div class="ticket-chip">
+            <span [innerHTML]="'ticket' | icon:20" style="color:var(--accent)"></span>
+            <span class="ticket-chip__id">{{ request()!.id }}</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:24px;text-align:left">
+          <div class="form-section">
+            <div class="grid grid--2" style="gap:12px">
+              <div class="field">
+                <span class="field__label">Solicitante</span>
+                <span style="font-size:14px">{{ request()!.requesterName }}</span>
+              </div>
+              <div class="field">
+                <span class="field__label">Correo</span>
+                <span style="font-size:14px">{{ request()!.requesterEmail }}</span>
+              </div>
+              <div class="field col-span-2">
+                <span class="field__label">Asunto</span>
+                <span style="font-size:14px">{{ request()!.subject }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="confirm__steps">
+          <div class="cstep">
+            <div class="cstep__icon"><span [innerHTML]="'mail' | icon:16"></span></div>
+            <div>
+              <p class="cstep__t">Confirmación por correo</p>
+              <p class="cstep__d">Recibirás los detalles del ticket en tu bandeja de entrada.</p>
+            </div>
+          </div>
+          <div class="cstep">
+            <div class="cstep__icon"><span [innerHTML]="'zap' | icon:16"></span></div>
+            <div>
+              <p class="cstep__t">Procesamiento automático</p>
+              <p class="cstep__d">El sistema creará el ticket en Jira y lo asignará al equipo correspondiente.</p>
+            </div>
+          </div>
+          <div class="cstep">
+            <div class="cstep__icon"><span [innerHTML]="'bell' | icon:16"></span></div>
+            <div>
+              <p class="cstep__t">Notificaciones de progreso</p>
+              <p class="cstep__d">Te avisaremos por correo cuando el estado cambie.</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:center;margin-top:32px;flex-wrap:wrap">
+          <a class="btn btn--outline" routerLink="/solicitud">
+            <span [innerHTML]="'plus' | icon:17"></span>
+            Nueva solicitud
+          </a>
+          <a class="btn btn--ghost" routerLink="/estado">
+            <span [innerHTML]="'search' | icon:17"></span>
+            Consultar estado
+          </a>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (!loading() && !request()) {
+    <div class="confirm-wrap">
+      <div class="confirm">
+        <p style="color:var(--text-2)">No se encontró la solicitud.</p>
+        <a class="btn btn--outline" routerLink="/solicitud" style="margin-top:16px">Volver al formulario</a>
+      </div>
+    </div>
+  }
+</main>
