@@ -10,7 +10,7 @@
   </a>
   <div class="topbar__spacer"></div>
   <nav class="topbar__nav">
-    <a class="topbar__link" routerLink="/solicitud" routerLinkActive="is-active">
+    <a class="topbar__link" routerLink="/" [routerLinkActiveOptions]="{exact:true}" routerLinkActive="is-active">
       <span [innerHTML]="'plus' | icon:15"></span>
       <span class="topbar__link-lbl">Nueva solicitud</span>
     </a>
@@ -19,6 +19,23 @@
       <span class="topbar__link-lbl">Consultar estado</span>
     </a>
   </nav>
+
+  @if (auth.user()) {
+    <div class="topbar__ctx">
+      <span [innerHTML]="'external' | icon:15"></span>
+      Sincroniza con <b>Jira</b> · Delfosti
+    </div>
+    <div class="topbar__divider"></div>
+    <button class="topbar-user" (click)="logout()" type="button" [title]="'Cerrar sesión de ' + auth.user()?.name">
+      <span class="avatar" [style.background]="'var(--accent)'">{{ auth.user()?.initials }}</span>
+      <div class="topbar-user__details">
+        <div class="topbar-user__n">{{ auth.user()?.name }}</div>
+        <div class="topbar-user__r">{{ auth.user()?.email }}</div>
+      </div>
+    </button>
+    <div class="topbar__divider"></div>
+  }
+
   <button class="themetoggle" (click)="theme.toggle()" [title]="theme.isDark() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'" type="button">
     @if (theme.isDark()) {
       <span [innerHTML]="'sun' | icon:18"></span>

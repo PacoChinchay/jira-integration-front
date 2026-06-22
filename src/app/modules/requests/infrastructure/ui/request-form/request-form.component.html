@@ -14,10 +14,10 @@
       <div class="pase-progress">
         <div class="pase-progress__top">
           <span>Avance</span>
-          <span class="pase-progress__n">{{ doneCount() }}/6</span>
+          <span class="pase-progress__n">{{ doneCount() }}/7</span>
         </div>
         <div class="pase-progress__bar">
-          <div class="pase-progress__fill" [style.width.%]="doneCount() / 6 * 100"></div>
+          <div class="pase-progress__fill" [style.width.%]="doneCount() / 7 * 100"></div>
         </div>
       </div>
 
@@ -397,6 +397,112 @@
         </div>
       </section>
 
+      <!-- ══ Sección 7 — Seguimiento post-pase ══ -->
+      <section id="sec-seguimiento" class="card pase-section">
+        <div class="pase-section__head">
+          <div class="pase-section__ic"><span [innerHTML]="'flag' | icon:19"></span></div>
+          <div class="pase-section__meta">
+            <div class="pase-section__t"><span class="pase-section__num">07</span> Seguimiento post-pase</div>
+            <div class="pase-section__d">Resultados del despliegue</div>
+          </div>
+        </div>
+        <div class="pase-section__hint">
+          <span [innerHTML]="'clock' | icon:16"></span>
+          <span>Esta sección se completa <strong>después</strong> de ejecutar el pase, con la evidencia y el resultado.</span>
+        </div>
+        <div class="pase-section__body">
+
+          <!-- Evidencia -->
+          <div class="field">
+            <label class="field__label">
+              Evidencia de implementación
+              <span class="field__note">Capturas, logs o documentos. Máx. 4 archivos, 5 MB c/u.</span>
+            </label>
+
+            <input #fileInput type="file" multiple hidden (change)="addFiles(fileInput.files)">
+
+            @if (form().evidencia.length < 4) {
+              <div class="dropzone"
+                (click)="fileInput.click()"
+                (dragover)="$event.preventDefault()"
+                (drop)="onDrop($event)">
+                <span [innerHTML]="'upload' | icon:22"></span>
+                <div style="margin-top:8px;font-size:13.5px">
+                  <strong>Haz clic para subir</strong> o arrastra los archivos aquí
+                </div>
+              </div>
+            }
+
+            @if (form().evidencia.length > 0) {
+              <div class="filelist">
+                @for (f of form().evidencia; track f.name; let i = $index) {
+                  <div class="fileitem">
+                    <span class="fileitem__icon" [innerHTML]="'file' | icon:15"></span>
+                    <div class="fileitem__meta">
+                      <div class="fileitem__name">{{ f.name }}</div>
+                      <div class="fileitem__size">{{ fmtSize(f.size) }}</div>
+                    </div>
+                    <button class="fileitem__x" type="button" (click)="removeFile(i)">
+                      <span [innerHTML]="'x' | icon:15"></span>
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="grid grid--2">
+            <!-- Monitoreo inicial -->
+            <div class="field">
+              <label class="field__label">Monitoreo inicial</label>
+              <div class="select-wrap">
+                <select class="select" [ngModel]="form().monitoreoInicial" (ngModelChange)="set('monitoreoInicial', $event)">
+                  @for (m of MONITOR_STATES; track m.key) {
+                    <option [value]="m.key">{{ m.label }}</option>
+                  }
+                </select>
+                <span class="select-wrap__chev"><span [innerHTML]="'chevDown' | icon:16"></span></span>
+              </div>
+            </div>
+
+            <!-- Estado final del pase -->
+            <div class="field">
+              <label class="field__label">Estado final del pase</label>
+              <div class="select-wrap">
+                <select class="select" [ngModel]="form().estadoFinalPase" (ngModelChange)="set('estadoFinalPase', $event)">
+                  @for (s of FINAL_STATES; track s.key) {
+                    <option [value]="s.key">{{ s.label }}</option>
+                  }
+                </select>
+                <span class="select-wrap__chev"><span [innerHTML]="'chevDown' | icon:16"></span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Incidentes detectados + reveal -->
+          <div class="field">
+            <label class="field__label">Incidentes detectados</label>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <app-segmented
+                [options]="INCIDENTES_OPTIONS"
+                [value]="form().incidentesDetectados"
+                [block]="true"
+                (valueChange)="set('incidentesDetectados', $event)" />
+              <div class="reveal" [class.is-open]="form().incidentesDetectados === 'si'">
+                <div class="reveal__inner">
+                  <textarea class="textarea" rows="3"
+                    placeholder="Describe los incidentes detectados y su atención…"
+                    [ngModel]="form().incidentesDetalle"
+                    (ngModelChange)="set('incidentesDetalle', $event)"
+                    style="margin-top:2px"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
       <!-- ── Error banner ── -->
       @if (error()) {
         <div class="alert-error">
@@ -407,13 +513,13 @@
 
       <!-- ── Footer de acción ── -->
       <div class="pase-foot">
-        <span class="pase-foot__status" [class.all-done]="doneCount() === 6">
-          @if (doneCount() === 6) {
+        <span class="pase-foot__status" [class.all-done]="doneCount() === 7">
+          @if (doneCount() === 7) {
             <span [innerHTML]="'checkCircle' | icon:16"></span>
             Todas las secciones completas
           } @else {
             <span [innerHTML]="'info' | icon:16"></span>
-            {{ doneCount() }} de 6 secciones completas
+            {{ doneCount() }} de 7 secciones completas
           }
         </span>
         <div class="form-foot__spacer"></div>

@@ -1,0 +1,375 @@
+<app-topbar />
+
+<div class="pase-wrap">
+  <!-- Cabecera -->
+  <div class="pase-head">
+    <div class="eyebrow">Gestión de incidentes</div>
+    <h1 class="page-title">Registro de incidencia</h1>
+    <p class="page-sub">
+      Documenta el incidente, clasifica su severidad, asigna responsables y rastrea la resolución.
+      Los campos obligatorios están marcados con <span style="color:var(--st-blocked);font-weight:700">*</span>.
+    </p>
+  </div>
+
+  <div class="pase-grid">
+    <!-- Nav lateral -->
+    <nav class="pase-nav">
+      <div class="pase-progress">
+        <div class="pase-progress__top">
+          <span>Avance</span>
+          <span class="pase-progress__n">{{ doneCount() }}/4</span>
+        </div>
+        <div class="pase-progress__bar">
+          <div class="pase-progress__fill" [style.width.%]="doneCount() / 4 * 100"></div>
+        </div>
+      </div>
+
+      @for (s of SECTIONS; track s.id) {
+        <button type="button"
+          class="pase-nav__item"
+          [class.is-active]="activeSection() === s.id"
+          [class.is-done]="sectionDone()[s.id]"
+          (click)="jump(s.id)">
+          <span class="pase-nav__num">
+            @if (sectionDone()[s.id]) {
+              <span [innerHTML]="'check' | icon:14"></span>
+            } @else {
+              {{ s.num }}
+            }
+          </span>
+          <span class="pase-nav__txt">
+            <span class="pase-nav__lbl">{{ s.label }}</span>
+            <span class="pase-nav__sub">{{ s.sub }}</span>
+          </span>
+        </button>
+      }
+    </nav>
+
+    <!-- Columna de formulario -->
+    <div class="pase-col">
+
+      <!-- ═══ 01 CLASIFICACIÓN ═══ -->
+      <section id="inc-clasificacion" class="card pase-section">
+        <div class="pase-section__head">
+          <div class="pase-section__ic"><span [innerHTML]="'alertTri' | icon:19"></span></div>
+          <div class="pase-section__meta">
+            <div class="pase-section__t"><span class="pase-section__num">01</span> Clasificación</div>
+            <div class="pase-section__d">Tipo y severidad del incidente</div>
+          </div>
+        </div>
+        <div class="pase-section__body">
+          <div class="grid">
+            <div class="grid grid--2">
+
+              <!-- Solicitante -->
+              <div class="field" [class.field--error]="hasError('solicitante')">
+                <label class="field__label">Solicitante <span class="field__req">*</span></label>
+                <input class="input" type="text" placeholder="Tu nombre completo"
+                  [ngModel]="form().solicitante" (ngModelChange)="set('solicitante', $event)">
+                @if (hasError('solicitante')) { <span class="field__err">Campo obligatorio</span> }
+              </div>
+
+              <!-- Correo -->
+              <div class="field" [class.field--error]="hasError('correoSolicitante')">
+                <label class="field__label">Correo electrónico <span class="field__req">*</span></label>
+                <input class="input" type="email" placeholder="correo@empresa.com"
+                  [ngModel]="form().correoSolicitante" (ngModelChange)="set('correoSolicitante', $event)">
+                @if (hasError('correoSolicitante')) { <span class="field__err">Campo obligatorio</span> }
+              </div>
+
+              <!-- Título -->
+              <div class="field" [class.field--error]="hasError('titulo')">
+                <label class="field__label">Título del incidente <span class="field__req">*</span></label>
+                <input class="input" type="text" placeholder="Describe brevemente el incidente"
+                  [ngModel]="form().titulo" (ngModelChange)="set('titulo', $event)">
+                @if (hasError('titulo')) { <span class="field__err">Campo obligatorio</span> }
+              </div>
+
+              <!-- Categoría -->
+              <div class="field" [class.field--error]="hasError('categoria')">
+                <label class="field__label">Categoría <span class="field__req">*</span></label>
+                <div class="select-wrap">
+                  <select class="select" [ngModel]="form().categoria" (ngModelChange)="set('categoria', $event)">
+                    <option value="">Selecciona una categoría…</option>
+                    @for (c of CATEGORIAS; track c.value) {
+                      <option [value]="c.value">{{ c.label }}</option>
+                    }
+                  </select>
+                  <span class="select-wrap__chev"><span [innerHTML]="'chevDown' | icon:16"></span></span>
+                </div>
+                @if (hasError('categoria')) { <span class="field__err">Campo obligatorio</span> }
+              </div>
+
+              <!-- Proyecto -->
+              <div class="field" [class.field--error]="hasError('proyecto')">
+                <label class="field__label">Proyecto / Sistema afectado <span class="field__req">*</span></label>
+                <div class="select-wrap">
+                  <select class="select" [ngModel]="form().proyecto" (ngModelChange)="set('proyecto', $event)">
+                    <option value="">Selecciona el proyecto…</option>
+                    @for (p of PROJECTS; track p.key) {
+                      <option [value]="p.key">{{ p.name }}</option>
+                    }
+                  </select>
+                  <span class="select-wrap__chev"><span [innerHTML]="'chevDown' | icon:16"></span></span>
+                </div>
+                @if (hasError('proyecto')) { <span class="field__err">Campo obligatorio</span> }
+              </div>
+
+              <!-- Fecha -->
+              <div class="field">
+                <label class="field__label">Fecha de detección</label>
+                <input class="input" type="date"
+                  [ngModel]="form().fechaDeteccion" (ngModelChange)="set('fechaDeteccion', $event)">
+              </div>
+
+              <!-- Hora -->
+              <div class="field">
+                <label class="field__label">Hora de detección</label>
+                <input class="input" type="time"
+                  [ngModel]="form().horaDeteccion" (ngModelChange)="set('horaDeteccion', $event)">
+              </div>
+            </div>
+
+            <!-- Severidad -->
+            <div class="field" [class.field--error]="hasError('severidad')">
+              <label class="field__label">Severidad <span class="field__req">*</span></label>
+              <app-segmented
+                [options]="SEVERIDADES"
+                [value]="form().severidad"
+                [block]="true"
+                (valueChange)="set('severidad', $event)">
+              </app-segmented>
+              @if (hasError('severidad')) { <span class="field__err">Campo obligatorio</span> }
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 02 DESCRIPCIÓN ═══ -->
+      <section id="inc-descripcion" class="card pase-section">
+        <div class="pase-section__head">
+          <div class="pase-section__ic"><span [innerHTML]="'file' | icon:19"></span></div>
+          <div class="pase-section__meta">
+            <div class="pase-section__t"><span class="pase-section__num">02</span> Descripción</div>
+            <div class="pase-section__d">Detalle del problema detectado</div>
+          </div>
+        </div>
+        <div class="pase-section__body">
+          <div class="grid">
+
+            <!-- Descripción -->
+            <div class="field" [class.field--error]="hasError('descripcion')">
+              <label class="field__label">
+                Descripción del incidente <span class="field__req">*</span>
+                <span class="field__count">{{ form().descripcion.length }} car.</span>
+              </label>
+              <textarea class="textarea" rows="4"
+                placeholder="Describe qué ocurrió, cuándo y cómo se manifestó el problema…"
+                [ngModel]="form().descripcion" (ngModelChange)="set('descripcion', $event)"></textarea>
+              @if (hasError('descripcion')) { <span class="field__err">Campo obligatorio</span> }
+            </div>
+
+            <!-- Impacto -->
+            <div class="field">
+              <label class="field__label">Impacto en usuarios / servicios</label>
+              <span class="field__note">Qué funcionalidad se vio afectada y cuántos usuarios</span>
+              <textarea class="textarea" rows="3"
+                placeholder="Ej. El módulo de pagos no procesa transacciones. Afecta ~500 usuarios activos."
+                [ngModel]="form().impacto" (ngModelChange)="set('impacto', $event)"></textarea>
+            </div>
+
+            <!-- Pasos -->
+            <div class="field">
+              <label class="field__label">Pasos para reproducir</label>
+              <span class="field__note">Opcional — útil para diagnóstico</span>
+              <textarea class="textarea" rows="3"
+                placeholder="1. Ir a…&#10;2. Hacer clic en…&#10;3. Observar el error…"
+                [ngModel]="form().pasos" (ngModelChange)="set('pasos', $event)"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 03 ATENCIÓN ═══ -->
+      <section id="inc-atencion" class="card pase-section">
+        <div class="pase-section__head">
+          <div class="pase-section__ic"><span [innerHTML]="'users' | icon:19"></span></div>
+          <div class="pase-section__meta">
+            <div class="pase-section__t"><span class="pase-section__num">03</span> Atención</div>
+            <div class="pase-section__d">Responsables y estado</div>
+          </div>
+        </div>
+        <div class="pase-section__body">
+          <div class="grid grid--2">
+
+            <!-- Estado -->
+            <div class="field">
+              <label class="field__label">Estado actual</label>
+              <div class="select-wrap">
+                <select class="select" [ngModel]="form().estado" (ngModelChange)="set('estado', $event)">
+                  @for (e of ESTADOS; track e.value) {
+                    <option [value]="e.value">{{ e.label }}</option>
+                  }
+                </select>
+                <span class="select-wrap__chev"><span [innerHTML]="'chevDown' | icon:16"></span></span>
+              </div>
+            </div>
+
+            <!-- Responsable -->
+            <div class="field">
+              <label class="field__label">Responsable de atención</label>
+              <input class="input" type="text" placeholder="Nombre del responsable"
+                [ngModel]="form().responsable" (ngModelChange)="set('responsable', $event)">
+            </div>
+
+            <!-- Equipo -->
+            <div class="field">
+              <label class="field__label">Equipo asignado</label>
+              <input class="input" type="text" placeholder="Ej. Plataforma Backend"
+                [ngModel]="form().equipo" (ngModelChange)="set('equipo', $event)">
+            </div>
+
+            <!-- Workaround -->
+            <div class="field">
+              <label class="field__label">
+                Workaround aplicado
+                <span class="field__note">Solución temporal mientras se resuelve</span>
+              </label>
+              <input class="input" type="text" placeholder="Describe si hay un workaround activo…"
+                [ngModel]="form().workaround" (ngModelChange)="set('workaround', $event)">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 04 CIERRE ═══ -->
+      <section id="inc-cierre" class="card pase-section">
+        <div class="pase-section__head">
+          <div class="pase-section__ic"><span [innerHTML]="'checkCircle' | icon:19"></span></div>
+          <div class="pase-section__meta">
+            <div class="pase-section__t"><span class="pase-section__num">04</span> Cierre</div>
+            <div class="pase-section__d">Resolución y evidencia</div>
+          </div>
+        </div>
+        <div class="pase-section__hint">
+          <span [innerHTML]="'info' | icon:16"></span>
+          <span>Esta sección se completa después de resolver el incidente, con la causa raíz y la solución definitiva.</span>
+        </div>
+        <div class="pase-section__body">
+          <div class="grid">
+            <div class="grid grid--2">
+
+              <!-- Causa raíz -->
+              <div class="field">
+                <label class="field__label">Causa raíz</label>
+                <div class="select-wrap">
+                  <select class="select" [ngModel]="form().causeRaiz" (ngModelChange)="set('causeRaiz', $event)">
+                    <option value="">Selecciona causa raíz…</option>
+                    @for (c of CAUSAS_RAIZ; track c.value) {
+                      <option [value]="c.value">{{ c.label }}</option>
+                    }
+                  </select>
+                  <span class="select-wrap__chev"><span [innerHTML]="'chevDown' | icon:16"></span></span>
+                </div>
+              </div>
+
+              <!-- Estado final -->
+              <div class="field">
+                <label class="field__label">Estado final</label>
+                <div class="select-wrap">
+                  <select class="select" [ngModel]="form().estadoFinal" (ngModelChange)="set('estadoFinal', $event)">
+                    @for (e of ESTADOS_FINAL; track e.value) {
+                      <option [value]="e.value">{{ e.label }}</option>
+                    }
+                  </select>
+                  <span class="select-wrap__chev"><span [innerHTML]="'chevDown' | icon:16"></span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Solución -->
+            <div class="field">
+              <label class="field__label">
+                Solución aplicada
+                <span class="field__note">Detalla los pasos tomados para resolver el incidente</span>
+              </label>
+              <textarea class="textarea" rows="3"
+                placeholder="Describe la solución definitiva implementada…"
+                [ngModel]="form().solucion" (ngModelChange)="set('solucion', $event)"></textarea>
+            </div>
+
+            <!-- Evidencia -->
+            <div class="field">
+              <label class="field__label">
+                Evidencia
+                <span class="field__note">Logs, capturas u otros archivos. Máx. 4 archivos, 5 MB c/u.</span>
+              </label>
+
+              <input #fileInput type="file" multiple hidden (change)="addFiles(fileInput.files)">
+
+              @if (form().evidencia.length < 4) {
+                <div class="dropzone"
+                  (click)="fileInput.click()"
+                  (dragover)="$event.preventDefault()"
+                  (drop)="onDrop($event)">
+                  <span [innerHTML]="'upload' | icon:22"></span>
+                  <div style="margin-top:8px;font-size:13.5px">
+                    <strong>Haz clic para subir</strong> o arrastra los archivos aquí
+                  </div>
+                </div>
+              }
+
+              @if (form().evidencia.length > 0) {
+                <div class="filelist">
+                  @for (f of form().evidencia; track f.name; let i = $index) {
+                    <div class="fileitem">
+                      <span class="fileitem__icon" [innerHTML]="'file' | icon:15"></span>
+                      <div class="fileitem__meta">
+                        <div class="fileitem__name">{{ f.name }}</div>
+                        <div class="fileitem__size">{{ fmtSize(f.size) }}</div>
+                      </div>
+                      <button class="fileitem__x" type="button" (click)="removeFile(i)">
+                        <span [innerHTML]="'x' | icon:15"></span>
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Error banner -->
+      @if (error()) {
+        <div class="alert-error">
+          <span [innerHTML]="'alertTri' | icon:16"></span>
+          {{ error() }}
+        </div>
+      }
+
+      <!-- Footer de envío -->
+      <div class="pase-foot">
+        <span class="pase-foot__status" [class.all-done]="doneCount() === 4">
+          @if (doneCount() === 4) {
+            <span [innerHTML]="'checkCircle' | icon:16"></span>
+            Todas las secciones completas
+          } @else {
+            <span [innerHTML]="'info' | icon:16"></span>
+            {{ doneCount() }} de 4 secciones completas
+          }
+        </span>
+        <div class="form-foot__spacer"></div>
+        <button class="btn btn--primary btn--lg" type="button" [disabled]="loading()" (click)="submit()">
+          @if (loading()) {
+            <span class="spin" [innerHTML]="'refresh' | icon:17"></span>
+            Registrando…
+          } @else {
+            <span [innerHTML]="'send' | icon:17"></span>
+            Registrar incidencia
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

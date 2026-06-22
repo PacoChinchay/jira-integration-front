@@ -45,6 +45,10 @@ const PATHS: Record<string, string> = {
   upload:      'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12',
   clock:       'M12 7v5l3 2|circle:12,12,9',
   check2:      'M20 6L9 17l-5-5',
+  bug:         'M8 2l1.5 1.5M16 2l-1.5 1.5M9 7h6a3 3 0 0 1 3 3v3a6 6 0 0 1-12 0v-3a3 3 0 0 1 3-3zM3 13h3M18 13h3M4 6l2.5 2M20 6l-2.5 2M3 19l3-1.5M21 19l-3-1.5M12 7v13',
+  more:        'M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',
+  chevLeft:    'M15 6l-6 6 6 6',
+  arrowUp:     'M12 19V5M5 12l7-7 7 7',
 };
 
 function buildSvg(name: string, size: number): string {

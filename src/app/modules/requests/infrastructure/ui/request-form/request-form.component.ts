@@ -82,18 +82,41 @@ export const APPROVALS_CONFIG = [
   { key: 'negocio',      label: 'Negocio',            sub: 'Dueño del producto',          icon: 'building' },
 ];
 
+export const MONITOR_STATES = [
+  { key: 'pendiente',     label: 'Pendiente' },
+  { key: 'sin',           label: 'Sin novedades' },
+  { key: 'observaciones', label: 'Con observaciones' },
+  { key: 'incidentes',    label: 'Con incidentes' },
+];
+
+export const FINAL_STATES = [
+  { key: 'pendiente',     label: 'Pendiente' },
+  { key: 'exitoso',       label: 'Exitoso' },
+  { key: 'observaciones', label: 'Exitoso con observaciones' },
+  { key: 'rollback',      label: 'Rollback ejecutado' },
+  { key: 'fallido',       label: 'Fallido' },
+];
+
+export const INCIDENTES_OPTIONS: SegmentedOption[] = [
+  { key: 'no', label: 'Sin incidentes', color: 'var(--st-done)' },
+  { key: 'si', label: 'Con incidentes', color: 'var(--st-blocked)' },
+];
+
 export const SECTIONS = [
-  { id: 'general',           num: '01', label: 'Información general',    sub: 'Identificación del pase',       icon: 'info' },
-  { id: 'detalle',           num: '02', label: 'Detalle del pase',        sub: 'Qué y cuándo se despliega',     icon: 'zap' },
-  { id: 'validaciones',      num: '03', label: 'Validaciones previas',    sub: 'Pruebas y checklist',            icon: 'checkCircle' },
-  { id: 'responsabilidades', num: '04', label: 'Responsabilidades',       sub: 'Matriz RACI',                   icon: 'users' },
-  { id: 'riesgos',           num: '05', label: 'Riesgos y contingencia',  sub: 'Impacto y mitigación',           icon: 'shield' },
-  { id: 'autorizaciones',    num: '06', label: 'Autorizaciones',          sub: 'Aprobaciones requeridas',        icon: 'key' },
+  { id: 'general',           num: '01', label: 'Información general',    sub: 'Identificación del pase',        icon: 'info' },
+  { id: 'detalle',           num: '02', label: 'Detalle del pase',        sub: 'Qué y cuándo se despliega',      icon: 'zap' },
+  { id: 'validaciones',      num: '03', label: 'Validaciones previas',    sub: 'Pruebas y checklist',             icon: 'checkCircle' },
+  { id: 'responsabilidades', num: '04', label: 'Responsabilidades',       sub: 'Matriz RACI',                    icon: 'users' },
+  { id: 'riesgos',           num: '05', label: 'Riesgos y contingencia',  sub: 'Impacto y mitigación',            icon: 'shield' },
+  { id: 'autorizaciones',    num: '06', label: 'Autorizaciones',          sub: 'Aprobaciones requeridas',         icon: 'key' },
+  { id: 'seguimiento',       num: '07', label: 'Seguimiento post-pase',   sub: 'Resultados del despliegue',       icon: 'flag' },
 ];
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 
 interface Aprobacion { estado: string; quien: string; }
+
+export interface FileItem { name: string; size: number; }
 
 export interface PaseFormModel {
   proyecto: string;
@@ -123,6 +146,11 @@ export interface PaseFormModel {
   rto: string;
   planContingencia: string;
   aprobaciones: Record<string, Aprobacion>;
+  evidencia: FileItem[];
+  monitoreoInicial: string;
+  estadoFinalPase: string;
+  incidentesDetectados: string;
+  incidentesDetalle: string;
 }
 
 const REQUIRED: (keyof PaseFormModel)[] = [
@@ -154,6 +182,8 @@ function initialForm(): PaseFormModel {
       arquitectura: { estado: 'pendiente', quien: '' },
       negocio: { estado: 'pendiente', quien: '' },
     },
+    evidencia: [], monitoreoInicial: 'pendiente',
+    estadoFinalPase: 'pendiente', incidentesDetectados: 'no', incidentesDetalle: '',
   };
 }
 
@@ -219,6 +249,20 @@ function buildDescription(f: PaseFormModel): string {
   lines.push(sep + '*AUTORIZACIONES*');
   lines.push(aprobaciones);
 
+  lines.push(sep + '*SEGUIMIENTO POST-PASE*');
+  const monitorLabel = MONITOR_STATES.find(m => m.key === f.monitoreoInicial)?.label ?? f.monitoreoInicial;
+  const finalLabel = FINAL_STATES.find(s => s.key === f.estadoFinalPase)?.label ?? f.estadoFinalPase;
+  lines.push(`• Monitoreo inicial: ${monitorLabel}`);
+  lines.push(`• Estado final del pase: ${finalLabel}`);
+  lines.push(`• Incidentes detectados: ${f.incidentesDetectados === 'si' ? 'Sí' : 'No'}`);
+  if (f.incidentesDetectados === 'si' && f.incidentesDetalle) {
+    lines.push('\nDetalle de incidentes:');
+    lines.push(f.incidentesDetalle);
+  }
+  if (f.evidencia.length) {
+    lines.push(`\nEvidencia adjunta: ${f.evidencia.map(e => e.name).join(', ')}`);
+  }
+
   return lines.join('\n');
 }
 
@@ -247,6 +291,9 @@ export class RequestFormComponent implements OnInit, OnDestroy {
   readonly IMPACT_LEVELS = IMPACT_LEVELS;
   readonly APPROVAL_STATES = APPROVAL_STATES;
   readonly APPROVALS_CONFIG = APPROVALS_CONFIG;
+  readonly MONITOR_STATES = MONITOR_STATES;
+  readonly FINAL_STATES = FINAL_STATES;
+  readonly INCIDENTES_OPTIONS = INCIDENTES_OPTIONS;
 
   readonly form = signal<PaseFormModel>(initialForm());
   readonly submitted = signal(false);
@@ -264,6 +311,7 @@ export class RequestFormComponent implements OnInit, OnDestroy {
       responsabilidades: !!(f.responsable && f.accountable),
       riesgos:           !!(f.riesgosIdentificados.trim() && f.impactoEsperado && f.planContingencia.trim()),
       autorizaciones:    APPROVALS_CONFIG.every(a => f.aprobaciones[a.key].estado !== 'pendiente'),
+      seguimiento:       f.estadoFinalPase !== 'pendiente',
     } as Record<string, boolean>;
   });
 
@@ -303,6 +351,32 @@ export class RequestFormComponent implements OnInit, OnDestroy {
       window.scrollTo({ top, behavior: 'smooth' });
     }
     this.activeSection.set(id);
+  }
+
+  addFiles(list: FileList | null): void {
+    if (!list) return;
+    const curr = [...this.form().evidencia];
+    for (const f of Array.from(list)) {
+      if (curr.length >= 4) break;
+      if (f.size > 5 * 1024 * 1024) continue;
+      curr.push({ name: f.name, size: f.size });
+    }
+    this.form.update(f => ({ ...f, evidencia: curr }));
+  }
+
+  removeFile(index: number): void {
+    this.form.update(f => ({ ...f, evidencia: f.evidencia.filter((_, i) => i !== index) }));
+  }
+
+  onDrop(e: DragEvent): void {
+    e.preventDefault();
+    this.addFiles(e.dataTransfer?.files ?? null);
+  }
+
+  fmtSize(bytes: number): string {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   }
 
   submit(): void {
